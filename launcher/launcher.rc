@@ -1,7 +1,8 @@
+#include "version.h"
 1 ICON "icon.ico"
 1 VERSIONINFO
-FILEVERSION 1,0,0,0
-PRODUCTVERSION 1,0,0,0
+FILEVERSION VER_COMMA
+PRODUCTVERSION VER_COMMA
 BEGIN
   BLOCK "StringFileInfo"
   BEGIN
@@ -9,8 +10,8 @@ BEGIN
     BEGIN
       VALUE "FileDescription", "ArchCompare - offline architecture model comparison"
       VALUE "ProductName", "ArchCompare"
-      VALUE "FileVersion", "1.0.0"
-      VALUE "ProductVersion", "1.0.0"
+      VALUE "FileVersion", VER_STR
+      VALUE "ProductVersion", VER_STR
       VALUE "OriginalFilename", "ArchCompare.exe"
       VALUE "LegalCopyright", "Built with open-source components; see LICENSES folder"
     END

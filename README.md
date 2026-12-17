@@ -45,6 +45,7 @@ launcher/                ArchCompare.exe source
 installer/               Setup.exe script
 dist-extras/             files copied into the package (guide, troubleshooting, notices)
 build.sh                 builds everything
+tools/publish.ps1        uploads code + creates the GitHub release
 ```
 
 ### Building a release (Linux)
@@ -59,6 +60,15 @@ Requirements: Node.js 20+, `mingw-w64`, `nsis`, `zip`, Python 3 with pip.
 ```
 
 The version comes from `app/package.json`.
+
+### Publishing a release (Windows)
+
+`tools/publish.ps1` checks the files against `SHA256SUMS.txt`, installs Git / GitHub CLI if needed, signs in, pushes `main` and the tags, and creates (or updates) the GitHub release with the installer, the portable ZIP and the checksums:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\publish.ps1 -RepoDir . -ReleaseDir out
+```
+(`out` must also contain `RELEASE_NOTES.md`.)
 
 ### Running from source (development)
 

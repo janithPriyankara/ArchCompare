@@ -9,13 +9,14 @@ VER=$(node -p "require('./app/package.json').version")
 NODE_WIN=24.24.0          # Node.js LTS runtime bundled for Windows (npm package node-win-x64)
 MSVC_RT=14.51.36231       # Microsoft VC++ runtime DLLs for FBX2glTF (PyPI package msvc-runtime)
 BUILD=$ROOT/build; DIST=$BUILD/dist/ArchCompare; OUT=$ROOT/out
-rm -rf "$BUILD/dist" && mkdir -p "$DIST" "$OUT" "$BUILD/cache"
+rm -rf "$BUILD/dist" "$OUT" && mkdir -p "$DIST" "$OUT" "$BUILD/cache"
 
 echo "== 1/6 viewer bundle"
 (cd app && npm ci --no-audit --no-fund && npm run build)
 
 echo "== 2/6 launcher"
-x86_64-w64-mingw32-windres launcher/launcher.rc -O coff -o "$BUILD/launcher.res" --include-dir launcher
+printf '#define VER_COMMA %s,0\n#define VER_STR "%s"\n' "$(echo "$VER" | tr . ,)" "$VER" > "$BUILD/version.h"
+x86_64-w64-mingw32-windres --include-dir "$BUILD" --include-dir launcher launcher/launcher.rc -O coff -o "$BUILD/launcher.res"
 x86_64-w64-mingw32-gcc -O2 -s -municode -mwindows launcher/launcher.c "$BUILD/launcher.res" -lshlwapi -o "$DIST/ArchCompare.exe"
 
 echo "== 3/6 runtime (Node.js $NODE_WIN for Windows)"
