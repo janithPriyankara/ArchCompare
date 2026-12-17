@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArchCompare</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="brand" title="ArchCompare">
+      <svg viewBox="0 0 24 24" class="brand-mark"><path d="M3 20h18M5 20V9l7-5 7 5v11" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 4v16" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 2"/></svg>
+      <span>ArchCompare</span>
+    </div>
+    <div class="group project-group">
+      <select id="projectSelect" title="Project"></select>
+      <button class="icon" id="newProjectBtn" title="New project"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    </div>
+    <div class="group pickers">
+      <label class="side-pick" data-side="L"><span class="tag">Left</span><select id="leftSelect"></select></label>
+      <button class="icon" id="swapBtn" title="Swap sides (X)"><svg viewBox="0 0 24 24"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg></button>
+      <label class="side-pick" data-side="R"><span class="tag">Right</span><select id="rightSelect"></select></label>
+    </div>
+    <div class="seg" id="modeSeg" title="View mode (1 / 2 / 3)">
+      <button data-mode="split" class="on">Split</button><button data-mode="L">Left</button><button data-mode="R">Right</button>
+    </div>
+    <div class="spacer"></div>
+    <div class="group actions">
+      <button class="icon" id="fitBtn" title="Fit model to view (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button class="icon" id="shotBtn" title="Save a 4K screenshot (Ctrl+S)"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+      <button class="primary" id="presentBtn" title="Presentation mode (P)"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg><span>Present</span></button>
+      <button class="icon" id="panelBtn" title="Show / hide side panel (Tab)"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM15 5v14"/></svg></button>
+    </div>
+  </header>
+
+  <div id="body">
+    <main id="stage">
+      <canvas id="view" tabindex="0"></canvas>
+      <div id="divider"><div class="line"></div><div class="handle" title="Drag to compare"><svg viewBox="0 0 24 24"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></div></div>
+      <div class="side-label" id="labelL"><small>Left</small><span></span></div>
+      <div class="side-label" id="labelR"><small>Right</small><span></span></div>
+      <div class="side-status" id="statusL"></div>
+      <div class="side-status" id="statusR"></div>
+      <div id="stageTitle"></div>
+      <img id="stageLogo" alt="">
+      <div id="hud" hidden></div>
+      <div id="presentHint">← → viewpoints · 1 2 3 view mode · A reveal · B blank · Esc exit</div>
+      <div id="blank" hidden></div>
+      <div id="dropZone" hidden><div>Drop model files to add them to this project</div></div>
+      <div id="empty" hidden>
+        <div class="empty-card">
+          <svg viewBox="0 0 24 24" class="empty-mark"><path d="M3 20h18M5 20V9l7-5 7 5v11" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M12 4v16" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2"/></svg>
+          <h1 id="emptyTitle">Compare design options side by side</h1>
+          <p id="emptyText">Create a project for a property, add the existing model and the new design options, then drag the divider to compare them live.</p>
+          <div class="empty-actions">
+            <button class="primary big" id="emptyPrimary">Create a project</button>
+            <button class="big" id="emptySecondary">Open the sample project</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <aside id="panel">
+      <nav class="tabs">
+        <button data-tab="models" class="on">Models</button>
+        <button data-tab="views">Views</button>
+        <button data-tab="sun">Sun</button>
+        <button data-tab="display">Display</button>
+        <button data-tab="help">Help</button>
+      </nav>
+      <section class="tab" id="tab-models">
+        <div class="add-row">
+          <button class="primary wide" id="addModelBtn"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add model files…</button>
+        </div>
+        <div class="path-row" id="pathRow">
+          <input id="pathInput" placeholder="…or paste a file path, e.g. D:\Projects\Villa\option_a.fbx" spellcheck="false">
+          <button id="pathAddBtn">Add</button>
+        </div>
+        <p class="hint">FBX · OBJ · IFC · glTF/GLB · DAE · 3DS · STL. Drag &amp; drop also works. Files added from disk update automatically when re-exported.</p>
+        <div id="modelList"></div>
+      </section>
+      <section class="tab" id="tab-views" hidden>
+        <button class="primary wide" id="addViewBtn"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Save current view</button>
+        <p class="hint">Saved views are your presentation stops. In presentation mode use ← → or a clicker to fly between them.</p>
+        <div id="viewList"></div>
+      </section>
+      <section class="tab" id="tab-sun" hidden>
+        <div class="field"><label>Time of day <b id="hourOut"></b></label><input type="range" id="hourIn" min="5.5" max="19" step="0.05"></div>
+        <div class="field"><label>Date <b id="dateOut"></b></label><input type="range" id="dayIn" min="0" max="364" step="1"></div>
+        <div class="field two">
+          <div><label>Latitude</label><input type="number" id="latIn" step="0.1" min="-89" max="89"></div>
+          <div><label>North rotation°</label><input type="number" id="northIn" step="1" min="-360" max="360"></div>
+        </div>
+        <p class="hint">Default latitude 6.9° (Sri Lanka). North rotation turns the compass if the model's north is not up the screen (−Z).</p>
+        <div class="field"><label>Quick presets</label>
+          <div class="chips"><button data-hour="8">Morning</button><button data-hour="12">Noon</button><button data-hour="16">Afternoon</button><button data-hour="18.1">Sunset</button></div>
+        </div>
+      </section>
+      <section class="tab" id="tab-display" hidden>
+        <div class="field"><label>Rendering quality</label>
+          <select id="qualityIn"><option value="auto">Automatic (recommended)</option><option value="high">High: dedicated graphics</option><option value="balanced">Balanced: integrated graphics</option><option value="low">Performance: older / slow PCs</option></select>
+          <div class="gpu-line" id="gpuLine"></div>
+        </div>
+        <div class="field"><label>Background</label>
+          <select id="bgIn"><option value="sky">Sky</option><option value="white">Studio white</option><option value="dark">Studio dark</option></select>
+        </div>
+        <div class="field two">
+          <div><label class="check"><input type="checkbox" id="groundIn"> Ground plane</label></div>
+          <div><input type="color" id="groundColorIn" title="Ground colour"></div>
+        </div>
+        <div class="field"><label>Presentation title</label><input id="titleIn" placeholder="e.g. Villa Perera · Design Review"></div>
+        <div class="field two">
+          <div><label>Left label override</label><input id="leftLabelIn" placeholder="(model label)"></div>
+          <div><label>Right label override</label><input id="rightLabelIn" placeholder="(model label)"></div>
+        </div>
+        <div class="field"><label>Company logo</label>
+          <div class="row"><button id="logoBtn">Choose image…</button><button id="logoClearBtn">Remove</button>
+          <select id="logoPosIn"><option value="bottom-right">Bottom right</option><option value="bottom-left">Bottom left</option><option value="top-center">Top centre</option></select></div>
+          <input type="file" id="logoFile" accept="image/*" hidden>
+        </div>
+        <div class="field"><label class="check"><input type="checkbox" id="hudIn"> Show performance info (I)</label></div>
+        <div class="field"><label>Site alignment</label>
+          <div class="row"><button id="recenterBtn" title="Use the left model's position as the project origin">Re-centre on left model</button></div>
+          <p class="hint">All models share one origin so options line up on the plot. Fine-tune a single model with its Offset settings in the Models tab.</p>
+        </div>
+        <div class="field"><label>Project</label>
+          <div class="row"><button id="renameProjectBtn">Rename</button><button id="openFolderBtn">Open folder</button><button id="deleteProjectBtn" class="danger">Delete</button></div>
+        </div>
+      </section>
+      <section class="tab" id="tab-help" hidden>
+        <h3>Navigation</h3>
+        <table class="keys">
+          <tr><td>Left drag</td><td>Orbit</td></tr>
+          <tr><td>Right / middle drag</td><td>Pan</td></tr>
+          <tr><td>Wheel</td><td>Zoom to cursor</td></tr>
+          <tr><td>Double-click</td><td>Set orbit centre on a point</td></tr>
+          <tr><td>W A S D, Q E</td><td>Walk / up-down (Shift = fast)</td></tr>
+          <tr><td>F</td><td>Fit to view</td></tr>
+          <tr><td>1 · 2 · 3</td><td>Split · left only · right only</td></tr>
+          <tr><td>X</td><td>Swap sides</td></tr>
+          <tr><td>[ ]</td><td>Nudge divider</td></tr>
+          <tr><td>P</td><td>Presentation mode</td></tr>
+          <tr><td>← → / PgUp PgDn</td><td>Previous / next saved view</td></tr>
+          <tr><td>A</td><td>Reveal animation (sweeps the divider)</td></tr>
+          <tr><td>B</td><td>Blank screen</td></tr>
+          <tr><td>Ctrl+S</td><td>4K screenshot</td></tr>
+          <tr><td>I</td><td>Performance info</td></tr>
+        </table>
+        <h3>Exporting from your software</h3>
+        <ul class="tips">
+          <li><b>SketchUp:</b> File › Export › 3D Model › <i>FBX</i> (or OBJ / COLLADA .dae). Tick "Export texture maps".</li>
+          <li><b>Revit:</b> open a 3D view › File › Export › <i>FBX</i>, or Export › <i>IFC</i>.</li>
+          <li><b>Rhino:</b> File › Export › <i>FBX</i> or <i>OBJ</i> (or glTF in Rhino 8).</li>
+          <li><b>ArchiCAD:</b> File › Save As › <i>IFC</i>, or 3D window › Save As <i>OBJ / 3DS</i>.</li>
+          <li><b>Any tool:</b> glTF / GLB gives the best materials.</li>
+        </ul>
+        <p class="hint">Export every option from the same file origin so they overlap correctly. If a model appears huge, tiny or lying on its side, fix it with Units / Up-axis in the Models tab.</p>
+        <h3>Large models</h3>
+        <p class="hint">Each model is converted once into an optimized, compressed copy (often 3 to 10× smaller). Lower the Detail setting for very heavy models on weak PCs. Only the two models on screen are kept in memory.</p>
+        <p class="hint" id="aboutLine"></p>
+      </section>
+    </aside>
+  </div>
+  <div id="toasts"></div>
+</div>
+
+<dialog id="promptDlg">
+  <form method="dialog">
+    <h3 id="promptTitle"></h3>
+    <input id="promptInput" autocomplete="off">
+    <div class="row end"><button value="cancel" formnovalidate>Cancel</button><button value="ok" class="primary" id="promptOk">OK</button></div>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>

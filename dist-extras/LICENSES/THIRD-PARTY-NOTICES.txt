@@ -1,0 +1,20 @@
+ArchCompare bundles the following open-source / redistributable components.
+Full licence texts are in this folder.
+
+Node.js 24 LTS (runtime\node.exe)  - MIT licence, Copyright Node.js contributors / OpenJS Foundation.
+    https://github.com/nodejs/node/blob/main/LICENSE
+three.js (3D rendering, built into app\public\app.js) - MIT licence.
+gltfpack / meshoptimizer (model optimization) - MIT licence, Copyright Arseny Kapoulkine.
+web-ifc (IFC reading) - Mozilla Public License 2.0, That Open Company. Unmodified.
+    Source: https://github.com/ThatOpen/engine_web-ifc
+assimp + assimpjs (DAE/3DS/STL/... reading) - BSD 3-clause / MIT.
+FBX2glTF (FBX conversion) - BSD licence, Facebook Inc.
+    This software contains Autodesk(R) FBX(R) code developed by Autodesk, Inc.
+    Copyright 2017 Autodesk, Inc. All rights reserved. Such code is provided "as is"
+    and Autodesk, Inc. disclaims any and all warranties, whether express or implied,
+    including without limitation the implied warranties of merchantability, fitness
+    for a particular purpose or non-infringement of third party rights. In no event
+    shall Autodesk, Inc. be liable for any direct, indirect, incidental, special,
+    exemplary, or consequential damages arising in any way out of such code.
+Microsoft Visual C++ runtime (msvcp140.dll, vcruntime140.dll, vcruntime140_1.dll next to
+    FBX2glTF.exe) - Microsoft redistributable code (see Microsoft-VC-Runtime-LICENSE.txt).

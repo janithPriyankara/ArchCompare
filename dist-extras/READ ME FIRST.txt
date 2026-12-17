@@ -1,0 +1,122 @@
+ArchCompare 1.0 - offline split-screen comparison of architecture models
+=========================================================================
+
+Compare the existing building and new design options on the same property,
+live, with a sliding divider. Runs fully offline on Windows 10 / 11.
+
+
+1. START
+--------
+  Installed with ArchCompare-Setup.exe: use the ArchCompare icon on the
+  desktop or in the Start menu.
+
+  Portable ZIP version: extract the whole ZIP (right-click > Extract All),
+  then double-click ArchCompare.exe inside the extracted folder.
+
+  The first time, Windows may say "Windows protected your PC" because the
+  program is new and not code-signed. Click "More info" > "Run anyway".
+  (On company PCs that block unknown programs, ask IT to allow ArchCompare.)
+
+  ArchCompare opens in its own window (it uses Microsoft Edge, which is
+  built into Windows, as its display engine). No internet is needed or used.
+  Closing the window stops the program.
+
+  To try it immediately, click "Open the sample project": an existing
+  house and two new options on the same plot.
+
+
+2. YOUR OWN PROJECT
+-------------------
+  1. Create a project (one per property / client).
+  2. Click "Add model files..." and pick the exported models.
+     Several files can be selected at once.
+  3. Pick which model shows on the LEFT and RIGHT in the top bar.
+  4. Drag the white divider to compare. Give each model a client-facing
+     label (Models tab > "Label, units & alignment").
+
+  Supported: FBX, OBJ (+MTL), IFC, glTF/GLB, DAE (COLLADA), 3DS, STL, PLY.
+
+  How to export:
+    SketchUp : File > Export > 3D Model > FBX (or OBJ / DAE). Tick "Export texture maps".
+    Revit    : open a 3D view > File > Export > FBX   (or Export > IFC)
+    Rhino    : File > Export Selected > FBX or OBJ   (Rhino 8: glTF also works)
+    ArchiCAD : File > Save As > IFC  (or OBJ / 3DS from the 3D window)
+
+  IMPORTANT: export every option from the same project origin / survey point
+  so the models sit on the same spot of the plot. If one is still off, use
+  that model's Offset / Rotation fields to nudge it into place.
+
+
+3. LIVE UPDATES
+---------------
+  Files added with "Add model files..." are watched. When the architect
+  re-exports the same file, ArchCompare converts it again and swaps the new
+  version in automatically, keeping the camera where it is.
+
+
+4. PRESENTING TO A CLIENT
+-------------------------
+  - Views tab > "Save current view" for each camera angle you want to show.
+  - Display tab: add your company logo, a presentation title, background.
+  - Sun tab: time of day and date for realistic sun and shadows.
+  - Press P (or the Present button) for full-screen presentation mode.
+      Left / Right arrows or a presentation clicker : next / previous view
+      1 / 2 / 3 : split / left only / right only
+      A : reveal animation (divider sweeps across)
+      B : blank the screen       Esc : exit
+  - Ctrl+S saves a 4K screenshot into the project's Screenshots folder.
+
+  Mouse: left-drag orbit, right-drag pan, wheel zoom, double-click to set
+  the orbit centre. W A S D / Q E to walk (Shift = faster).
+
+
+5. LARGE / DETAILED MODELS
+--------------------------
+  Every model is converted once into an optimized, compressed copy (typically
+  3 to 10 times smaller). Tested in development: a 1.08 GB model with 18 million
+  triangles converted in 18 seconds and opened in the viewer.
+  - Only the two models on screen are kept in memory.
+  - While you move the camera the resolution adapts to stay smooth; when you
+    stop, a full-quality frame is drawn.
+  - The graphics card is detected automatically (Display tab shows what was
+    found). Dedicated NVIDIA/AMD cards get High quality; laptop integrated
+    graphics get Balanced. You can override it.
+  - For extremely heavy models on weak laptops, set the model's Detail to 50%
+    or 25% (Models tab) to simplify it.
+  - Source files over about 2 GB are loaded without the optimizer step and
+    need a strong PC. Exporting such projects in parts helps.
+
+  Tip for laptops with two graphics chips (Intel + NVIDIA): open Windows
+  Settings > System > Display > Graphics, find Microsoft Edge and set it to
+  "High performance" so the faster chip is used.
+
+
+6. WHERE YOUR DATA IS
+---------------------
+  Installed version: projects are stored in  Documents\ArchCompare Projects
+  (each project in its own folder, with a Screenshots folder inside).
+  Portable version: in the "Projects" folder next to ArchCompare.exe.
+  Your original model files are never modified. Uninstalling keeps your
+  projects unless you choose to delete them.
+
+
+7. TROUBLESHOOTING
+------------------
+  - Window does not appear: run "Troubleshooting\Start with console.cmd"
+    in the ArchCompare program folder to see messages. The Help tab shows
+    where the log file is.
+  - Black or empty view: update the graphics driver; make sure Edge's
+    "Use graphics acceleration when available" is on (edge://settings/system).
+  - A model is huge, tiny or lying on its side: Models tab > Units / Up axis.
+  - Antivirus blocks it: allow the ArchCompare folder.
+
+
+8. WHAT'S INSIDE
+----------------
+  ArchCompare.exe      small native launcher (Uninstall.exe removes it again)
+  app\                 the application (viewer UI + local engine)
+  runtime\node.exe     Node.js 24 LTS runtime (official, signed by OpenJS Foundation)
+  Samples\             sample models
+  LICENSES\            open-source licences of the bundled components
+
+  The program only listens on 127.0.0.1 (this PC), never on the network.

@@ -1,0 +1,9 @@
+node_modules/
+build/
+out/
+app/public/app.js
+app/config.json
+Projects/
+*.log
+.DS_Store
+Thumbs.db
